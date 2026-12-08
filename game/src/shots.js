@@ -131,6 +131,9 @@ export function stageShot(name, match) {
       match.ball.vx = 6;
       match.ball.vy = 0;
       match.ball.vz = 0;
+      // The forward who "took" the shot stands in the box, mid-follow-through.
+      const fwd = match.players.find((p) => p.team === 'home' && p.role === 'FWD');
+      if (fwd) { fwd.x = PITCH.width - 10; fwd.y = GOAL_Y + 4; }
       for (let i = 0; i < 90; i += 1) {
         match.particles.push({
           x: PITCH.width - 2, y: GOAL_Y,
@@ -141,6 +144,19 @@ export function stageShot(name, match) {
         });
       }
     }
+    // Pose the frozen frame for the photo: the scorer still in his follow-through
+    // (the pose timer would have run out while the ball travelled) and the beaten
+    // keeper stretched along the line toward the ball.
+    const keeper = match.players.find((p) => p.team === 'away' && p.role === 'GK');
+    if (keeper) {
+      keeper.dive = 0.6;
+      keeper.y += (match.ball.y - keeper.y) * 0.55;
+    }
+    const scorer = match.players
+      .filter((p) => p.team === 'home' && p.role !== 'GK')
+      .sort((a, b) => Math.hypot(a.x - match.ball.x, a.y - match.ball.y)
+        - Math.hypot(b.x - match.ball.x, b.y - match.ball.y))[0];
+    if (scorer) scorer.shootAnim = 0.35;
     return PHASE_GOAL;
   }
   if (name === 'fulltime') {

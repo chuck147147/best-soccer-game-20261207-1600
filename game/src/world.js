@@ -27,7 +27,7 @@ function makePlayer(team, slot, attackDir) {
     num: slot.num, role: slot.role,
     homeX: fx * PITCH.width, homeY: slot.y * PITCH.height,
     x: fx * PITCH.width, y: slot.y * PITCH.height,
-    vx: 0, vy: 0, stamina: PLAYER.staminaMax, pressTime: 0, dive: 0,
+    vx: 0, vy: 0, stamina: PLAYER.staminaMax, pressTime: 0, dive: 0, shootAnim: 0,
   };
 }
 
@@ -94,6 +94,7 @@ export function resetKickoff(match, kickingTeam) {
     p.stamina = PLAYER.staminaMax;
     p.pressTime = 0;
     p.dive = 0;
+    p.shootAnim = 0;
   }
   // The kickoff pair stands either side of the ball at the centre spot.
   const kicker = playersOf(match, kickingTeam).find((p) => p.role === 'FWD');
@@ -334,6 +335,7 @@ export function stepMatch(match, input, dt, audio) {
   if (match.toastTimer > 0) match.toastTimer -= dt;
   for (const p of match.players) {
     if (p.dive > 0) p.dive -= dt;
+    if (p.shootAnim > 0) p.shootAnim -= dt;
   }
   for (let i = match.particles.length - 1; i >= 0; i -= 1) {
     const pt = match.particles[i];
@@ -391,6 +393,7 @@ export function stepMatch(match, input, dt, audio) {
       const side = match.rand() < 0.5 ? -1 : 1;
       const aim = goalY + side * (2.8 + match.rand() * 1.7);
       kickShot(ball, controlled, goalX, aim, 0.45 + input.shoot * 0.55);
+      controlled.shootAnim = 0.35; // cosmetic: the renderer shows the shooting pose
       match.events.push('shoot');
     }
   }
@@ -408,6 +411,7 @@ export function stepMatch(match, input, dt, audio) {
       } else if (action.type === 'shoot') {
         const goalX = p.team === 'home' ? PITCH.width : 0;
         kickShot(ball, p, goalX, action.aim, action.power);
+        p.shootAnim = 0.35; // cosmetic: the renderer shows the shooting pose
         match.events.push('shoot');
       }
     }
