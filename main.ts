@@ -1,15 +1,13 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Ember Rovers vs Azure Tide — a best-soccer-game-20261207-1600 entry (make.fun).
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// A 2D canvas football match: Ember Rovers (ember red) take on Azure Tide (azure blue) in a
+// short timed game with shooting, passing, a goalkeeper, goals, and a full-time result screen,
+// built to be played in a desktop browser with no network and no libraries — game/index.html
+// and its ES modules only. This program hands it in: it copies game/ and screenshots/ from
+// beside this file into /output (or $MAKEFUN_OUTPUT_DIR) and writes /output/dossier.json,
+// the summary the judge reads, using the vendored make.fun library.
+//
+// Run it locally with:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -21,6 +19,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Guard: the game is a static site whose entry point is game/index.html. Fail loudly here,
+// before copying anything, instead of handing in a dossier for a broken or empty game/ tree.
+const entryPoint = join(here, 'game', 'index.html');
+if (!existsSync(entryPoint)) {
+  throw new Error(`main.ts: ${entryPoint} is missing — the game has no entry page to hand in`);
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
